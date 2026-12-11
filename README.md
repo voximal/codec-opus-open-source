@@ -15,61 +15,43 @@ That way, you get a binary module, which is closed software. Here, this reposito
 This repository is for Asterisk 13 and newer. If you still use Asterisk 11, please, [continue there…](https://github.com/meetecho/asterisk-opus) however, that variant does not offer negotiation of SDP parameters (fmtp). If you need that, please, upgrade to Asterisk 13.7 or newer.
 
 ## Installing
-At least Asterisk 13.7 is required. These changes were last tested with Asterisk 13.17, 14.6, and 15.0. If you use a newer version and transcoding fails, please, [report](https://help.github.com/articles/creating-an-issue/)!
 
-	cd /usr/src/
-	wget downloads.asterisk.org/pub/telephony/asterisk/asterisk-13-current.tar.gz
-	tar zxf ./asterisk*
-	cd ./asterisk*
-	sudo apt-get --assume-yes install build-essential autoconf libssl-dev libncurses-dev libnewt-dev libxml2-dev libsqlite3-dev uuid-dev libjansson-dev libblocksruntime-dev xmlstarlet
+The module is built **outside** of the Asterisk source tree: there is no need to recompile Asterisk or to patch its source. Asterisk 13.12 or newer is required (tested with Asterisk 22). The module is installed as `codec_opus_open_source.so` into the Asterisk module directory.
 
-Install libraries:
+Dependencies (Debian/Ubuntu):
 
-To support transcoding, you’ll need to install an Opus library, for example in Debian/Ubuntu:
+	sudo apt-get install build-essential autoconf automake libtool pkg-config libopus-dev
 
-	sudo apt-get --assume-yes install libopusfile-dev
+plus the Asterisk headers, either from the `asterisk-dev` package, or from the `include/` directory of an Asterisk source tree. If you use a source tree, it must have been configured (run `./configure` in the Asterisk tree, so that `include/asterisk/autoconfig.h` exists) — there is no need to compile Asterisk itself.
 
-Apply all changes:
-
-	wget github.com/traud/asterisk-opus/archive/asterisk-13.7.tar.gz
-	tar zxf ./master.tar.gz
-	rm ./master.tar.gz
-	cp --verbose ./asterisk-opus*/include/asterisk/* ./include/asterisk
-	cp --verbose ./asterisk-opus*/codecs/* ./codecs
-	cp --verbose ./asterisk-opus*/res/* ./res
-
-(Optionally) apply the patch for File Formats (untested):
-
-Two format modules are added which allow you to play VP8 and Ogg Opus files without transcoding.
-
-	cp --verbose ./asterisk-opus*/formats/* ./formats
-	patch -p1 <./asterisk-opus*/asterisk.patch
-
-(Optionally) apply the patch for Native PLC (experimental):
-
-Out of the box, Asterisk does not detect lost (or late) RTP packets. Such a detection is required to conceal lost packets (PLC). PLC improves situations like Wi-Fi Roaming or mobile-phone handovers. This patch detects lost/late packets but is experimental. If your scenario requires PLC and you find an issue with this patch, please, continue with [ASTERISK-25629…](http://issues.asterisk.org/jira/browse/ASTERISK-25629)
-
-	patch -p1 <./asterisk-opus*/enable_native_plc.patch
-
-Run the bootstrap script to re-generate configure:
+Build and install:
 
 	./bootstrap.sh
-
-Configure your patched Asterisk:
-
-	./configure
-
-Enable slin16 in menuselect for transcoding, for example via:
-
-	make menuselect.makeopts
-	./menuselect/menuselect --enable-category MENUSELECT_CORE_SOUNDS
-
-Compile and install:
-
+	./configure --with-asterisk-includes=/path/to/asterisk/include
 	make
 	sudo make install
 
-Alternatively, you can use the Makefile of this repository to create just the shared libraries of the modules. That way, you do not have to (re-) make your whole Asterisk. 
+If pkg-config cannot find Opus, point to its installation prefix:
+
+	./configure --with-asterisk-includes=/path/to/asterisk/include --with-opus=/path/to/opus
+
+Options:
+
+	--with-asterisk-includes=DIR   directory containing asterisk.h and
+	                               asterisk/module.h (default: /usr/include,
+	                               then /usr/local/include)
+	--with-opus=DIR                Opus prefix (DIR/include/opus/opus.h,
+	                               DIR/lib/libopus), fallback when pkg-config
+	                               does not find opus
+	--with-asterisk-modules-dir=DIR where to install the module (default:
+	                               derived from the Asterisk prefix, else
+	                               $libdir/asterisk/modules)
+
+For a staged install without root privileges:
+
+	make install DESTDIR=/tmp/stage
+
+The former standalone build is kept as `Makefile.legacy` (`make -f Makefile.legacy`); it also builds `res_format_attr_opus`, which is already part of Asterisk itself and therefore not built by the autotools build. The files `asterisk.patch` and `enable_native_plc.patch` are only relevant if you still want to patch an Asterisk source tree; they are not used by the autotools build.
 
 ## Testing
 Opus is the default audio codec in WebRTC. Therefore, you can use Mozilla Firefox or Google Chrome via SIP over WebSockets in Asterisk. However, many traditional apps (SIP over UDP) added Opus as well. Simply add `allow=opus` in your configuration file `sip.conf` and the SIP channel driver `chan_sip` is able to negotiate Opus via SDP.

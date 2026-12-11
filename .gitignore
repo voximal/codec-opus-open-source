@@ -1,0 +1,25 @@
+# Fichiers générés par autotools (bootstrap.sh / autoreconf -fi)
+*~
+Makefile
+Makefile.in
+aclocal.m4
+autom4te.cache
+build-aux
+m4/l*m4
+compile
+config.*
+configure
+depcomp
+install-sh
+ltmain.sh
+missing
+libtool
+stamp-h1
+
+# Artefacts de build
+.deps
+*.la
+*.lo
+*.so
+.libs
+.dirstamp
