@@ -1,3 +1,9 @@
+wazo-codec-opus-open-source (1.0) wazo-dev-buster; urgency=medium
+
+  * Build with autotools, outside of the Asterisk source tree.
+
+ -- Wazo Maintainers <dev+pkg@wazo.community>  Fri, 11 Dec 2026 11:31:24 +0100
+
 wazo-codec-opus-open-source (0.0.1) wazo-dev-buster; urgency=medium
 
   * Initial release.

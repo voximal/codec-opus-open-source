@@ -16,7 +16,8 @@ LIBS=
 SHELL=/bin/sh
 
 ASTMODDIR=$(libdir)/asterisk/modules
-MODULES=codec_opus_open_source res_format_attr_opus
+# res_format_attr_opus is part of Asterisk itself: not built here.
+MODULES=codec_opus_open_source
 
 .SUFFIXES: .c .so
 
@@ -37,10 +38,6 @@ codec_opus_open_source: LIBS+=-lopus
 codec_opus_open_source: DEFS+=-DAST_MODULE=\"codec_opus_open_source\" \
 	-DAST_MODULE_SELF_SYM=__internal_codec_opus_open_source_self
 codec_opus_open_source: codecs/codec_opus_open_source.so
-
-res_format_attr_opus: DEFS+=-DAST_MODULE=\"res_format_attr_opus\" \
-	-DAST_MODULE_SELF_SYM=__internal_res_format_attr_opus_self
-res_format_attr_opus: res/res_format_attr_opus.so
 
 .c.so:
 	$(CC) -o $@ $(CPATH) $(DEFS) $(CPPFLAGS) $(CFLAGS) $(DEBUG) $(OPTIMIZE) $(LIBS) -shared $(LDFLAGS) $<

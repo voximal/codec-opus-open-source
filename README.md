@@ -51,7 +51,7 @@ For a staged install without root privileges:
 
 	make install DESTDIR=/tmp/stage
 
-The former standalone build is kept as `Makefile.legacy` (`make -f Makefile.legacy`); it also builds `res_format_attr_opus`, which is already part of Asterisk itself and therefore not built by the autotools build. The files `asterisk.patch` and `enable_native_plc.patch` are only relevant if you still want to patch an Asterisk source tree; they are not used by the autotools build.
+The former standalone build is kept as `Makefile.legacy` (`make -f Makefile.legacy`); it only builds `codec_opus_open_source` — `res_format_attr_opus` is part of Asterisk itself and is not built here. The `asterisk.patch` file is only relevant if you still want to patch an Asterisk source tree; it is not used by the autotools build.
 
 ## Testing
 Opus is the default audio codec in WebRTC. Therefore, you can use Mozilla Firefox or Google Chrome via SIP over WebSockets in Asterisk. However, many traditional apps (SIP over UDP) added Opus as well. Simply add `allow=opus` in your configuration file `sip.conf` and the SIP channel driver `chan_sip` is able to negotiate Opus via SDP.
